@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tillo AI — Video, Rasm, Ovoz va G'oyalar</title>
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #141824;
+      --border: #252b3d;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1b1710 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 540px; }
+    header {
+      text-align: center;
+      padding: 14px 0 18px;
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fde68a, var(--gold), #d97706);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .test-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .switch {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .switch input { width: 18px; height: 18px; accent-color: var(--gold); }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 4px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(217,119,6,0.1));
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .panel.active { display: block; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    textarea, select {
+      width: 100%;
+      background: #0d1018;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    textarea:focus, select:focus { border-color: var(--gold); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      background: #1d2233;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .btn-main {
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold), #d97706);
+      color: #111;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--gold-light);
+      text-align: center;
+      min-height: 18px;
+    }
+    .result {
+      margin-top: 14px;
+      background: #0d1018;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .result video, .result img, .result audio {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+    .dl-btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: #1f2937;
+      color: var(--gold-light);
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">✨ TILLO AI</div>
+      <div class="subtitle">Video • Rasm • Ovoz • Roblox & Kontent G'oyalari</div>
+    </header>
+
+    <div class="test-bar">
+      <span>🧪 Test rejimi (bepul namuna):</span>
+      <label class="switch" style="margin:0;">
+        <input type="checkbox" id="testMode" checked />
+        <span id="testLabel">Yoqilgan</span>
+      </label>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('video', this)">🎬 Video</button>
+      <button class="tab-btn" onclick="switchTab('image', this)">🖼️ Rasm</button>
+      <button class="tab-btn" onclick="switchTab('audio', this)">🎙️ Ovoz</button>
+      <button class="tab-btn" onclick="switchTab('idea', this)">💡 G'oya</button>
+    </div>
+
+    <!-- 1. VIDEO AI -->
+    <div id="tab-video" class="panel active">
+      <label>Video qanday bo'lsin? (Inglizcha yozsangiz aniqroq chiqadi)</label>
+      <textarea id="vidPrompt" rows="3" placeholder="Masalan: A Roblox character running through a neon cyber city, cinematic 3D animation"></textarea>
+      <div class="row">
+        <div>
+          <label>Format (O'lcham)</label>
+          <select id="vidSize">
+            <option value="720x1280">9:16 (TikTok / Shorts / Reels)</option>
+            <option value="1280x720">16:9 (YouTube)</option>
+            <option value="720x720">1:1 (Instagram Kvadrat)</option>
+          </select>
+        </div>
+        <div>
+          <label>Davomiyligi</label>
+          <select id="vidSec">
+            <option value="5">5 soniya (kichkina)</option>
+            <option value="10">10 soniya</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-main" id="btnVid" onclick="makeVideo()">🎬 Video Yaratish</button>
+      <div class="status" id="stVid"></div>
+      <div class="result" id="resVid"></div>
+    </div>
+
+    <!-- 2. RASM AI -->
+    <div id="tab-image" class="panel">
+      <label>Rasm tavsifini yozing</label>
+      <textarea id="imgPrompt" rows="3" placeholder="Masalan: Golden futuristic dragon flying over Samarkand, 4k digital art"></textarea>
+      <label>Rasm formati</label>
+      <select id="imgRatio">
+        <option value="1:1">1:1 (Kvadrat)</option>
+        <option value="9:16">9:16 (Telefon / Shorts)</option>
+        <option value="16:9">16:9 (YouTube muqova)</option>
+      </select>
+      <button class="btn-main" id="btnImg" onclick="makeImage()">🖼️ Rasm Yaratish</button>
+      <div class="status" id="stImg"></div>
+      <div class="result" id="resImg"></div>
+    </div>
+
+    <!-- 3. OVOZ AI -->
+    <div id="tab-audio" class="panel">
+      <label>Ovozga aylantiriladigan matn (Inglizcha/Ruscha matnda tabiiyroq o'qiydi)</label>
+      <textarea id="audPrompt" rows="4" placeholder="Masalan: Welcome to Tillo AI! Today we are exploring the best Roblox obby secrets."></textarea>
+      <button class="btn-main" id="btnAud" onclick="makeAudio()">🎙️ Ovoz Yaratish</button>
+      <div class="status" id="stAud"></div>
+      <div class="result" id="resAud"></div>
+    </div>
+
+    <!-- 4. G'OYA VA SSENARIY AI -->
+    <div id="tab-idea" class="panel">
+      <label>Tezkor andozalar:</label>
+      <div class="presets">
+        <button class="chip" onclick="setIdea('Roblox uchun 1 million ko\'rish yig\'adigan 3 ta video g\'oyasi va qisqa ssenariysini yozib ber.')">🎮 Roblox video g'oyasi</button>
+        <button class="chip" onclick="setIdea('TikTok va YouTube Shorts uchun 30 soniyalik qiziqarli video ssenariysi yoz.')">📱 Shorts ssenariy</button>
+        <button class="chip" onclick="setIdea('Roblox haqida video yasash uchun AI Video generatorga yoziladigan 3 ta inglizcha prompt tuzib ber.')">✨ Video Prompt yozish</button>
+      </div>
+      <label>Savolingiz yoki mavzungiz (O'zbek tilida ham ishlaydi)</label>
+      <textarea id="ideaPrompt" rows="3" placeholder="Masalan: Roblox Brookhaven o'yini uchun sirli hikoya yozib ber..."></textarea>
+      <button class="btn-main" id="btnIdea" onclick="makeIdea()">💡 G'oya Yaratish</button>
+      <div class="status" id="stIdea"></div>
+      <div class="result" id="resIdea"></div>
+    </div>
+
+    <footer>Tillo AI • Puter.js asosida bepul ishlaydi</footer>
+  </div>
+
+  <script>
+    const testChk = document.getElementById('testMode');
+    const testLbl = document.getElementById('testLabel');
+    testChk.addEventListener('change', () => {
+      testLbl.textContent = testChk.checked ? 'Yoqilgan' : "O'chirilgan (Haqiqiy AI)";
+    });
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function setIdea(txt) {
+      document.getElementById('ideaPrompt').value = txt;
+    }
+
+    async function makeVideo() {
+      const prompt = document.getElementById('vidPrompt').value.trim();
+      if (!prompt) return alert("Avval video tavsifini yozing!");
+      const btn = document.getElementById('btnVid');
+      const st = document.getElementById('stVid');
+      const res = document.getElementById('resVid');
+      btn.disabled = true;
+      res.style.display = 'none';
+      res.innerHTML = '';
+      st.textContent = "⏳ Video tayyorlanmoqda (1-2 daqiqa ketishi mumkin)...";
+
+      try {
+        let videoEl;
+        if (testChk.checked) {
+          videoEl = await puter.ai.txt2vid(prompt, true);
+        } else {
+          videoEl = await puter.ai.txt2vid(prompt, {
+            seconds: Number(document.getElementById('vidSec').value),
+            size: document.getElementById('vidSize').value
+          });
+        }
+        videoEl.controls = true;
+        videoEl.playsInline = true;
+        res.appendChild(videoEl);
+        const src = videoEl.src || videoEl.querySelector('source')?.src;
+        if (src) {
+          const a = document.createElement('a');
+          a.href = src;
+          a.download = 'tillo-ai-video.mp4';
+          a.target = '_blank';
+          a.className = 'dl-btn';
+          a.textContent = '⬇️ Videoni yuklab olish';
+          res.appendChild(a);
+        }
+        res.style.display = 'block';
+        st.textContent = "✅ Video tayyor!";
+      } catch (e) {
+        st.textContent = "❌ Xatolik: " + (e?.message || JSON.stringify(e));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function makeImage() {
+      const prompt = document.getElementById('imgPrompt').value.trim();
+      if (!prompt) return alert("Avval rasm tavsifini yozing!");
+      const btn = document.getElementById('btnImg');
+      const st = document.getElementById('stImg');
+      const res = document.getElementById('resImg');
+      btn.disabled = true;
+      res.style.display = 'none';
+      res.innerHTML = '';
+      st.textContent = "⏳ Rasm chizilmoqda...";
+
+      try {
+        let imgEl;
+        if (testChk.checked) {
+          imgEl = await puter.ai.txt2img(prompt, true);
+        } else {
+          imgEl = await puter.ai.txt2img(prompt, {
+            aspect_ratio: document.getElementById('imgRatio').value
+          });
+        }
+        res.appendChild(imgEl);
+        if (imgEl.src) {
+          const a = document.createElement('a');
+          a.href = imgEl.src;
+          a.download = 'tillo-ai-rasm.png';
+          a.target = '_blank';
+          a.className = 'dl-btn';
+          a.textContent = '⬇️ Rasmni saqlash';
+          res.appendChild(a);
+        }
+        res.style.display = 'block';
+        st.textContent = "✅ Rasm tayyor!";
+      } catch (e) {
+        st.textContent = "❌ Xatolik: " + (e?.message || JSON.stringify(e));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function makeAudio() {
+      const text = document.getElementById('audPrompt').value.trim();
+      if (!text) return alert("Avval matn yozing!");
+      const btn = document.getElementById('btnAud');
+      const st = document.getElementById('stAud');
+      const res = document.getElementById('resAud');
+      btn.disabled = true;
+      res.style.display = 'none';
+      res.innerHTML = '';
+      st.textContent = "⏳ Ovoz yozilmoqda...";
+
+      try {
+        const audioEl = await puter.ai.txt2speech(text);
+        audioEl.controls = true;
+        res.appendChild(audioEl);
+        res.style.display = 'block';
+        st.textContent = "✅ Ovoz tayyor! Tinglab ko'ring.";
+      } catch (e) {
+        st.textContent = "❌ Xatolik: " + (e?.message || JSON.stringify(e));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function makeIdea() {
+      const prompt = document.getElementById('ideaPrompt').value.trim();
+      if (!prompt) return alert("Avval savol yoki mavzu yozing!");
+      const btn = document.getElementById('btnIdea');
+      const st = document.getElementById('stIdea');
+      const res = document.getElementById('resIdea');
+      btn.disabled = true;
+      res.style.display = 'none';
+      st.textContent = "⏳ Tillo AI o'ylamoqda...";
+
+      try {
+        const response = await puter.ai.chat(prompt, testChk.checked);
+        let text = "";
+        if (typeof response === "string") text = response;
+        else if (Array.isArray(response?.message?.content)) {
+          text = response.message.content.map(c => c.text || "").join("");
+        } else if (response?.message?.content) {
+          text = response.message.content;
+        } else {
+          text = String(response);
+        }
+        res.textContent = text;
+        res.style.display = 'block';
+        st.textContent = "✅ Tayyor!";
+      } catch (e) {
+        st.textContent = "❌ Xatolik: " + (e?.message || JSON.stringify(e));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+  </html>
